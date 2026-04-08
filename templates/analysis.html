@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Analysis – {{ filename }}</title>
+    /static/style.css
+</head>
+<body>
+
+<div class="container">
+    <h1 class="title">🧠 AI Summary & Insights</h1>
+
+    <div class="card">
+        <h2>File: {{ filename }}</h2>
+        <pre style="white-space: pre-wrap; font-size: 15px;">
+{{ result }}
+</pre>
+    </div>
+
+    <a href="/" class="btn blue-btn">⬅ Back</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Storage System</title>
+
+    <!-- ✅ CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- ✅ Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- ✅ MASTER LAYOUT -->
+<div class="layout">
+
+    <!-- ✅ LEFT SIDE: FILE CLOUD -->
+    <div class="main-area">
+
+        <h1 class="title">📁 File Cloud</h1>
+
+        <!-- ✅ Data Extraction Redirect Button -->
+        <div style="margin-bottom: 20px;">
+            <a href="/extract" class="btn upload-btn">
+                📊 Go to Data Extraction
+            </a>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card">
+            <h2>Upload New File</h2>
+
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="file" name="file" required class="file-input">
+                <button type="submit" class="btn upload-btn">Upload File</button>
+            </form>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+            <h2>Recent Uploads</h2>
+
+            <div class="bulk-actions">
+                <button class="btn bulk-download" onclick="bulkDownload()">⬇ Download Selected</button>
+                <button class="btn bulk-delete" onclick="bulkDelete()">🗑 Delete Selected</button>
+            </div>
+
+            {% if files %}
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="select-all"></th>
+                        <th>ID</th>
+                        <th>Filename</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Uploaded At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for f in files %}
+                    <tr>
+
+                        <td><input type="checkbox" class="row-check" value="{{ f[0] }}"></td>
+
+                        <td style="color:#8d99ae;">#{{ f[0] }}</td>
+
+                        <td class="filename-cell">{{ f[1] }}</td>
+
+                        <td><span class="type-badge">{{ f[2] }}</span></td>
+
+                        <td>
+                            {% if f[3] < 1024 %}
+                                {{ f[3] }} B
+                            {% elif f[3] < 1048576 %}
+                                {{ (f[3] / 1024) | round(2) }} KB
+                            {% else %}
+                                {{ (f[3] / 1048576) | round(2) }} MB
+                            {% endif %}
+                        </td>
+
+                        <td style="color:#64748b; font-size:13px;">{{ f[4] }}</td>
+
+                        <td class="action-buttons">
+                            <a href="/download/{{ f[0] }}" class="btn icon-btn download-btn">
+                                <i class="fa-solid fa-download"></i>
+                            </a>
+
+                            <a href="/delete/{{ f[0] }}"
+                               class="btn icon-btn delete-btn"
+                               onclick="return confirm('Delete this file?')">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+                {% endfor %}
+                </tbody>
+
+            </table>
+
+            {% else %}
+                <div class="no-files">
+                    <p>No files found. Upload something above!</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- ✅ RIGHT SIDE: AI ASSISTANT -->
+    <div class="ai-panel">
+
+        <h2 class="ai-heading">
+            <i class="fa-solid fa-brain"></i> AI Assistant
+        </h2>
+
+        <p class="ai-text">
+            Upload a document to generate a summary & insights.
+        </p>
+
+        <input type="file" id="ai-file" class="file-input ai-file">
+
+        <button class="btn ai-btn" onclick="analyzeAI()">Analyze</button>
+
+        <div id="ai-output-card" class="ai-output-card hidden">
+            <h3>Summary</h3>
+            <p id="ai-summary-text">⏳ Analyzing…</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ✅ JAVASCRIPT -->
+<script>
+// Select all checkboxes
+const selectAll = document.getElementById("select-all");
+if (selectAll) {
+    selectAll.addEventListener("change", function () {
+        document.querySelectorAll(".row-check").forEach(cb => cb.checked = this.checked);
+    });
+}
+
+// Bulk download
+function bulkDownload() {
+    const ids = [...document.querySelectorAll(".row-check:checked")].map(cb => cb.value);
+    if (!ids.length) {
+        alert("No files selected");
+        return;
+    }
+    ids.forEach(id => window.open("/download/" + id, "_blank"));
+}
+
+// Bulk delete
+function bulkDelete() {
+    const ids = [...document.querySelectorAll(".row-check:checked")].map(cb => cb.value);
+    if (!ids.length) {
+        alert("No files selected");
+        return;
+    }
+
+    if (!confirm("Delete selected files?")) return;
+
+    fetch("/delete-multiple", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ ids })
+    }).then(() => location.reload());
+}
+
+// AI mock logic
+function analyzeAI() {
+    const card = document.getElementById("ai-output-card");
+    const text = document.getElementById("ai-summary-text");
+
+    card.classList.remove("hidden");
+    text.innerText = "⏳ AI analyzing document...";
+
+    setTimeout(() => {
+        text.innerText =
+            "✅ Key insights:\n" +
+            "• Structured content detected\n" +
+            "• Suitable for summarization\n" +
+            "• Backend AI integration pending";
+    }, 1500);
+}
+</script>
+
+</body>
+</html>

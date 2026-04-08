@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Structured Data Extraction (XLSX / JSON)</title>
+
+    <!-- ✅ Correct CSS link -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+    <h1 class="title">📊 Data Extraction (XLSX / JSON)</h1>
+
+    <!-- ✅ FORM IS NOW CORRECT -->
+    <form action="/extract" method="POST" enctype="multipart/form-data">
+        <input
+            type="file"
+            name="file"
+            accept=".xlsx,.json"
+            required
+            class="file-input"
+        >
+
+        <button type="submit" class="btn upload-btn">
+            Extract & Store
+        </button>
+    </form>
+
+    {% if result %}
+        <div class="card" style="margin-top:20px;">
+            <h3>Result</h3>
+            <pre style="white-space: pre-wrap;">{{ result }}</pre>
+        </div>
+    {% endif %}
+
+    <a href="/" class="btn" style="margin-top:20px; display:inline-block;">
+        ⬅ Back to Main Page
+    </a>
+</div>
+
+</body>
+</html>
